@@ -204,6 +204,7 @@
 | 金流串接（綠界 / 藍新 / 歐付寶 / 電子發票等） | [API_金流串接總覽](00_其他(工具_應用程式_網站)/串接API(第三方API串接)/金流(金流API)/API_金流串接總覽.md) |
 | 外送平台串接（UberEats / Foodpanda） | [API_外送平台串接總覽](00_其他(工具_應用程式_網站)/串接API(第三方API串接)/外送平台(外送API)/API_外送平台串接總覽.md) |
 | 雲端平台比較（AWS / GCP / Linode / Hetzner 等） | [04_雲端平台(CloudPlatform)_總覽](04_雲端平台(CloudPlatform)/04_雲端平台(CloudPlatform)_總覽.md) |
+| 永久免費雲端主機、Oracle Cloud Always Free、GCP e2-micro、免費 VPS、Cloudflare Pages、Vercel、Netlify、GitHub Pages、Render | [04_雲端平台(CloudPlatform)_總覽](04_雲端平台(CloudPlatform)/04_雲端平台(CloudPlatform)_總覽.md)（見「永久免費方案」章節） |
 | CI/CD（Jenkins / CircleCI / GitLab CI / Bamboo / TeamCity / Travis CI） | [CI_CD_總覽](00_其他(工具_應用程式_網站)/DevOps(Development和Operations的組合詞)/CI_CD_-_持續整合(Continuous_Integration)_持續交付(Continuous_Delivery)_工具/CI_CD_總覽.md) |
 | Linux 網路工具（ping / dig / getent / curl / mtr / netstat / tcpdump 等） | [Linux_網路狀態部分_總覽](02_作業系統/Unix/Linux/Linux_工具/Linux_網路狀態部分/Linux_網路狀態部分_總覽.md) |
 | Linux 磁碟與檔案系統（df / du / mount / NFS / sshfs / rsync） | [Linux_磁碟與檔案系統部分_總覽](02_作業系統/Unix/Linux/Linux_工具/Linux_磁碟與檔案系統部分/Linux_磁碟與檔案系統部分_總覽.md) |
