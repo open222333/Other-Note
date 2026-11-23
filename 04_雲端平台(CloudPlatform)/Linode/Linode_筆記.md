@@ -44,6 +44,8 @@ Linode Cloud Firewall、VPC 與主機內防火牆的搭配與連通性測試。
 
 [Linode 工具 linode-cli 筆記](Linode_工具_linode-cli(Linode（Akamai_Cloud）官方命令列工具).md)
 
+[Oracle Cloud 筆記（與 Linode 的差異）](../Oracle_Cloud(OCI)/Oracle_Cloud_筆記.md)
+
 # Linodes
 
 ```

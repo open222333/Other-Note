@@ -25,6 +25,7 @@
 - [Linode 筆記](./Linode/Linode_筆記.md)
 - [AWS(Amazon_Web_Services) 筆記](./AWS(Amazon_Web_Services)/AWS_筆記.md)
 - [GCP(Google_Cloud_Platform) 筆記](./GCP(Google_Cloud_Platform)/GCP(Google_Cloud_Platform)_筆記.md)
+- [Oracle Cloud(OCI) 筆記](./Oracle_Cloud(OCI)/Oracle_Cloud_筆記.md)
 - [Baidu(百度) 筆記](./Baidu(百度)/Baidu_筆記.md)
 - [Cloudflare Workers 筆記](../00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_Workers(無伺服器計算平台).md)
 
@@ -49,7 +50,7 @@
 | Vultr Cloud Compute | VPS | 網站、Docker、遊戲 | 尚無獨立筆記 |
 | DigitalOcean | VPS | 開發、測試環境 | 尚無獨立筆記 |
 | Azure Virtual Machine | 綜合雲端平台 | Microsoft 生態 | 尚無獨立筆記 |
-| Oracle Cloud（OCI） | 綜合雲端平台 | 永久免費 Arm VM（規格最大方） | 尚無獨立筆記，見[永久免費方案](#永久免費方案) |
+| Oracle Cloud（OCI） | 綜合雲端平台 | 永久免費 Arm VM（規格最大方） | [連結](./Oracle_Cloud(OCI)/Oracle_Cloud_筆記.md)，免費規格見[永久免費方案](#永久免費方案) |
 
 # 價位與維護影響比較
 
