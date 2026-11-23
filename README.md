@@ -155,12 +155,15 @@
 | iptables、netfilter-persistent、rules.v4、防火牆規則 | [Linux_工具_iptables_ip6tables(管理網路封包的處理和轉發)](02_作業系統/Unix/Linux/Linux_工具/Linux_防火牆部分/Linux_工具_iptables_ip6tables(管理網路封包的處理和轉發).md) |
 | 網路診斷、ping、dig、getent、curl、mtr、netstat、tcpdump、iftop、ip -6 route 看不到本機 IPv6 | [Linux_網路狀態部分_總覽](02_作業系統/Unix/Linux/Linux_工具/Linux_網路狀態部分/Linux_網路狀態部分_總覽.md) |
 | 長時間作業監看、tail -f / tail -F、grep --line-buffered、tmux 另開視窗看 log、重跑前移開舊 log | [Linux_工具_tail(顯示檔案最後幾行)](02_作業系統/Unix/Linux/Linux_工具/Linux_文本編碼/Linux_工具_tail(顯示檔案最後幾行).md) |
+| SNMP、snmpd 安裝設定、rocommunity / com2sec、snmpwalk、UDP 161 防火牆 | [SNMP_Simple_Network_Management_Protocol(簡單網路管理協定)](03_伺服器服務/PerformanceMonitor(效能監控)/SNMP(簡易網路管理通訊協定)/SNMP_Simple_Network_Management_Protocol(簡單網路管理協定).md) |
+| LibreNMS 監控、Docker 部署、監控 nginx / Docker（snmpd extend） | [LibreNMS(開源網路裝置服務監控系統)](03_伺服器服務/PerformanceMonitor(效能監控)/SNMP(簡易網路管理通訊協定)/LibreNMS(開源網路裝置服務監控系統).md) |
 | mydumper / myloader 平行備份還原、tmux + log 監看、grep CRITICAL 檢查、備份完整性檢查、time 輸出解讀、還原到 Managed Database（SSL） | [MySQL_工具_mydumper_myloader(平行備份還原工具)](03_伺服器服務/DatabaseServer(資料庫伺服器)/MySQL/MySQL_工具_mydumper_myloader(平行備份還原工具).md) |
 | 磁碟、掛載、NFS、sshfs、rsync、swap | [Linux_磁碟與檔案系統部分_總覽](02_作業系統/Unix/Linux/Linux_工具/Linux_磁碟與檔案系統部分/Linux_磁碟與檔案系統部分_總覽.md) |
 | systemctl、systemd、service、enable、unit 類型 | [Linux_工具_systemctl(系統管理工具)](02_作業系統/Unix/Linux/Linux_工具/Linux_基本/Linux_工具_systemctl(系統管理工具).md) |
 | sh、ash、dash、/bin/sh、chsh、登入 shell | [Unix_Shell(UNIX作業系統_殼層與命令列介面)](02_作業系統/Unix/Unix_Shell(殼層與命令列介面)/Unix_Shell(UNIX作業系統_殼層與命令列介面).md) |
 | 磁碟滿了、df、du、ncdu、tune2fs 保留空間、lsof +L1 | [Linux_工具_df_du(硬碟空間資訊)](02_作業系統/Unix/Linux/Linux_工具/Linux_磁碟與檔案系統部分/Linux_工具_df_du(硬碟空間資訊).md)（見「例外狀況」） |
 | Linux 基本、常用指令 | [Linux_基本_筆記](02_作業系統/Unix/Linux/Linux_基本_筆記.md) |
+| tar 打包、解壓、-C 切換目錄、大型備份打包不再壓縮、tar tf 驗證檔案數 | [Linux_工具_tar(副檔名tar_壓縮工具)](02_作業系統/Unix/Linux/Linux_工具/Linux_工具_tar(副檔名tar_壓縮工具).md) |
 | 使用者與群組管理、useradd、usermod、userdel、passwd、chage、鎖定帳號、sudo 群組、visudo、sudoers.d、Cmnd_Alias | [Linux_基本_使用者管理(Linux指令)](02_作業系統/Unix/Linux/Linux_基本_使用者管理(Linux指令).md) |
 | CentOS、yum、firewalld | [Linux_CentOS_筆記](02_作業系統/Unix/Linux/Linux_版本/CentOS/Linux_CentOS_筆記.md) |
 | Windows、cmd、系統設定 | [Windows_筆記](02_作業系統/DOS(Disk_Operating_System)/Windows/Windows_筆記.md) |
@@ -206,3 +209,5 @@
 | Linux 磁碟與檔案系統（df / du / mount / NFS / sshfs / rsync） | [Linux_磁碟與檔案系統部分_總覽](02_作業系統/Unix/Linux/Linux_工具/Linux_磁碟與檔案系統部分/Linux_磁碟與檔案系統部分_總覽.md) |
 | 域名商比較（Cloudflare / Porkbun / Namecheap / GoDaddy 等） | [域名商(比較與選擇)](00_其他(工具_應用程式_網站)/域名(Domain_Name)/域名商(比較與選擇).md) |
 | 資安漏洞追蹤（程式碼與套件 / 工具 / 伺服器與基礎設施） | [資安漏洞追蹤_總覽](00_概念/資安/資安漏洞追蹤(公開揭露)/資安漏洞追蹤_總覽.md) |
+| Cloudflare SSL 模式（Flexible / Full / Full (Strict)）、Origin Certificate、判斷實際生效的 SSL 模式、Configuration Rules 覆寫 | [Cloudflare_SSL(SSL_TLS憑證管理)](00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_SSL(SSL_TLS憑證管理).md) |
+| Cloudflare 唯讀 API 權杖（API Token）建立、權限設定、撤銷 | [Cloudflare_筆記](00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_筆記.md) |

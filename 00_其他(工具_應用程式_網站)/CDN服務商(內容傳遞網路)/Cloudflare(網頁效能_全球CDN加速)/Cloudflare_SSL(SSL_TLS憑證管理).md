@@ -37,6 +37,7 @@ Cloudflare 提供免費 SSL 憑證與多種 TLS 模式，
   - [情境二：已有 Let's Encrypt 憑證](#情境二已有-lets-encrypt-憑證)
   - [情境三：使用 Cloudflare Origin Certificate（推薦）](#情境三使用-cloudflare-origin-certificate推薦)
 - [確認 SSL 是否正常](#確認-ssl-是否正常)
+  - [從原始伺服器判斷實際生效的 SSL 模式](#從原始伺服器判斷實際生效的-ssl-模式)
 - [常見問題](#常見問題)
 
 ## 參考資料
@@ -412,6 +413,48 @@ SSL/TLS → Edge Certificates
 → 確認 Universal SSL 已啟用
 ```
 
+## 從原始伺服器判斷實際生效的 SSL 模式
+
+看不到 Cloudflare 後台、或懷疑設定沒生效時，從原始伺服器確認 Cloudflare 實際用哪個 port 連進來：
+
+```bash
+# 1. 目前連到 80 / 443 的連線數（含剛關閉的 TIME_WAIT，代表「新」連線用哪個 port）
+ss -tan | awk '$4 ~ /:(80|443)$/ {split($4,a,":"); print a[length(a)], $1}' | sort | uniq -c
+
+# 2. 只看來自 Cloudflare 的連線（IP 範圍見 https://www.cloudflare.com/ips/）
+ss -tn state established '( sport = :80 or sport = :443 )'
+
+# 3. 經過 Cloudflare 打 http://，看有沒有轉址
+curl -sI http://app.example.com | head -1     # Always Use HTTPS 開啟時應為 301 / 308
+curl -sI https://app.example.com | head -1
+```
+
+| 觀察結果 | 判斷 |
+|---|---|
+| 新連線全部在 port 80 | 實際生效的是 `Flexible`（Full / Full (Strict) 不會連 80） |
+| 新連線在 port 443 | `Full` 或 `Full (Strict)` |
+| `http://` 回 200、沒有轉址 | Always Use HTTPS 沒開，或被規則覆寫 |
+
+nginx 也可以在 log 記錄 `$server_port`，或 Cloudflare 帶來的 `CF-Visitor` header（`{"scheme":"https"}` 代表使用者端是 HTTPS）：
+
+```nginx
+log_format cf '$remote_addr $server_port "$http_cf_visitor" "$request" $status';
+```
+
+用唯讀 API token 直接查 zone 設定（建立方式見 [Cloudflare 筆記 → 建立唯讀 API 權杖](Cloudflare_筆記.md#建立唯讀-api-權杖api-token)；用完撤銷）：
+
+```bash
+API=https://api.cloudflare.com/client/v4
+H="Authorization: Bearer $CF_API_TOKEN"
+
+ZONE_ID=$(curl -s -H "$H" "$API/zones?name=example.com" | jq -r '.result[0].id')
+
+curl -s -H "$H" "$API/zones/$ZONE_ID/settings/ssl"              | jq '.result.value'   # off / flexible / full / strict
+curl -s -H "$H" "$API/zones/$ZONE_ID/settings/always_use_https" | jq '.result.value'
+curl -s -H "$H" "$API/zones/$ZONE_ID/rulesets/phases/http_config_settings/entrypoint" | jq '.result.rules'   # Configuration Rules
+curl -s -H "$H" "$API/zones/$ZONE_ID/pagerules" | jq '.result'
+```
+
 # 常見問題
 
 **Q：Flexible 模式下，為什麼有時會出現無限重導向（redirect loop）？**
@@ -459,3 +502,21 @@ SSL/TLS → Edge Certificates
 不行。`Full (Strict)` 要求憑證由受信任 CA 簽發。  
 使用自簽憑證請改用 `Full`（不驗證憑證有效性）。  
 或改用 Cloudflare Origin Certificate（由 Cloudflare CA 簽發，Full (Strict) 信任）。
+
+---
+
+**Q：後台已改成 Full (Strict)，為什麼伺服器還是收到 port 80 的連線？**
+
+判斷依據：`Full` / `Full (Strict)` 一律連原始伺服器的 443，**不會退回 port 80**；443 連不上時會直接顯示 521 / 525 錯誤頁。所以只要原始伺服器上「新建立」的 Cloudflare 連線仍在 port 80，實際生效的就是 `Flexible`（從伺服器確認的方法見「從原始伺服器判斷實際生效的 SSL 模式」）。
+
+可能被蓋掉的地方（依序檢查）：
+
+| 位置 | 說明 |
+|---|---|
+| SSL/TLS → Overview | 全域模式；若是 **Automatic**（自動選擇），偵測當下 443 不通時可能停在 Flexible |
+| Rules → Configuration Rules | 可針對單一 hostname 覆寫 SSL 模式，優先於全域設定 |
+| Rules → Page Rules（舊） | `SSL` 設定同樣可覆寫特定網址 |
+| Rules → Origin Rules | 可把連到原始伺服器的 port 改成 80 |
+
+- 最快的方法：Dashboard 的 **Trace**（Rules → Trace），輸入網址後看「SSL」欄位的值，以及是哪一條規則或全域設定決定的。
+- 改完設定後重新驗證；舊的長連線可能還在 port 80，要看**新建立**的 `ESTABLISHED` 與 `TIME_WAIT`。

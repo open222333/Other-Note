@@ -22,6 +22,7 @@ tar代表未壓縮的tar檔案。
 	- [參考資料](#參考資料)
 		- [範例相關](#範例相關)
 - [指令](#指令)
+	- [打包大型備份（已壓縮的檔案不再壓縮）](#打包大型備份已壓縮的檔案不再壓縮)
 
 ## 參考資料
 
@@ -77,12 +78,13 @@ tar -cvf File.tar DirName
 # 將/home目錄下的所有檔案打包入home_backup.tar檔案中
 tar -cvf home_backup.tar /home
 
-# #注意：-C 與文件夾之間沒有空格，文件夾與文件中間有空格)
+# -C 先切換到指定目錄再打包（-C 與目錄之間有沒有空格都可以）
 # 將 /root/sysin/ 下面的所有文件打包，不要包含 sysin 目錄
-tar -zcvf sysin.tar.gz -C/root/sysin/ *
+# 注意：不要寫 -C /root/sysin/ *，* 是 shell 在「目前目錄」展開的，不是在 -C 的目錄
+tar -zcvf sysin.tar.gz -C /root/sysin .
 
 # 將 /opt/sysin/a.log 文件打包到當前同目錄下，不要帶路徑，即解壓後只有 a.log 單個文件。
-tar -zcvf /opt/sysin/a.tar.gz -C/opt/sysin/ a.log
+tar -zcvf /opt/sysin/a.tar.gz -C /opt/sysin a.log
 
 # 存取 .tar.gz 格式的套件為「gzip」，此格式會進行打包並且壓縮。
 # 解壓縮
@@ -90,3 +92,59 @@ tar -zxvf File.tar.gz
 # 壓縮
 tar -zcvf File.tar.gz DirName
 ```
+
+## 打包大型備份（已壓縮的檔案不再壓縮）
+
+情境：把幾個備份目錄（例如 mydumper 輸出、設定檔備份）打包成單一檔案，方便搬移或封存。
+
+**1. 確認檔案都在、空間夠用**
+
+```bash
+cd /data && ls -ld config_backup/*.tar.gz dump_full dump_others \
+  && du -shc dump_full dump_others config_backup \
+  && df -h /data
+```
+
+- 不壓縮時，打包檔大小約等於原始檔案總和，所以 `df` 的可用空間要大於 `du` 的 total。
+
+**2. 打包（在 tmux 裡執行）**
+
+```bash
+cd /data && time tar cf /data/backup_$(date +%Y%m%d).tar \
+  config_backup/config_host-a_YYYYMMDD.tar.gz \
+  config_backup/config_host-b_YYYYMMDD.tar.gz \
+  dump_full dump_others \
+  && ls -lh /data/backup_*.tar
+```
+
+- 用 `tar cf`、**不加 `-z`**：裡面的檔案都已經是 `.gz`，再壓縮一次幾乎不會變小，只會多花大量時間和 CPU。
+- `cd /data` 再用**相對路徑**：解開時是 `dump_full/...`，不會帶 `/data/` 開頭的絕對路徑（GNU tar 預設也會去掉開頭的 `/`，但用相對路徑最清楚）。
+- 數十 GB 大約要幾分鐘，在 tmux 裡跑，避免 SSH 斷線中斷（見 [tmux 筆記](Linux_工具_tmux(終端機管理工具).md)）。
+
+**3. 確認打包內容完整**
+
+先算原始檔案數，再和 tar 裡的檔案數比對：
+
+```bash
+cd /data
+find dump_full -type f | wc -l          # 例：A
+find dump_others -type f | wc -l        # 例：B
+# 預期總檔案數 = A + B + 設定檔備份數（此例 2）
+
+TAR=/data/backup_YYYYMMDD.tar           # 跑到隔天時 $(date) 會變，直接寫死檔名
+tar tf "$TAR" | grep -vc '/$'           # 總檔案數（排除目錄）→ A + B + 2
+tar tf "$TAR" | grep -c '^dump_full/.'  # → A
+tar tf "$TAR" | grep -c '^dump_others/.' # → B
+```
+
+- `tar tf` 會讀完整個檔案，順便確認 tar 檔沒有損壞。
+- `grep -c '^dump_full/.'`：排除 `dump_full/` 目錄本身這一行，只算裡面的項目。
+
+**4. 確認無誤後才刪原始檔（選擇性）**
+
+```bash
+cd /data && rm -rf dump_full dump_others config_backup
+```
+
+- 第 3 步的數字全部正確再執行；刪除後只剩 `.tar` 檔。
+- 若打包檔要搬到別台，建議先 `sha256sum backup_YYYYMMDD.tar > backup_YYYYMMDD.tar.sha256`，搬完在目的地用 `sha256sum -c` 驗證，再刪來源。
