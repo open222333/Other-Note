@@ -95,6 +95,7 @@
 | Kubernetes、K8s、kubectl、kubeadm | [Kubernetes_K8S(DevOps平台)](00_其他(工具_應用程式_網站)/DevOps(Development和Operations的組合詞)/Kubernetes_K8S(DevOps平台).md) |
 | k3s、輕量 K8s | [k3s(輕量K8s)](00_其他(工具_應用程式_網站)/DevOps(Development和Operations的組合詞)/k3s(輕量K8s).md) |
 | CI/CD、Jenkins、CircleCI、Bamboo、TeamCity、Travis CI | [CI_CD_總覽](00_其他(工具_應用程式_網站)/DevOps(Development和Operations的組合詞)/CI_CD_-_持續整合(Continuous_Integration)_持續交付(Continuous_Delivery)_工具/CI_CD_總覽.md) |
+| 自動部署、拉取式部署、git fetch 比對、systemd timer、OnUnitInactiveSec、docker compose up --build、GitOps、與 K8s 差別 | [拉取式自動部署(systemd_timer_Docker_Compose)](00_其他(工具_應用程式_網站)/DevOps(Development和Operations的組合詞)/CI_CD_-_持續整合(Continuous_Integration)_持續交付(Continuous_Delivery)_工具/拉取式自動部署(systemd_timer_Docker_Compose).md) |
 | VSCode、extension、settings.json | [VSCode_筆記](00_其他(工具_應用程式_網站)/IDE(編譯工具)/VSCode(程式碼編輯器)/VSCode_筆記.md) |
 | Claude、Claude Code、模型系列、API、Claude 系列筆記入口 | [Claude(AI)](00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Claude(AI)/Claude(AI).md) |
 | CLAUDE.md、專案設定檔、讀取順序 | [CLAUDE_md(專案設定檔)](00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Claude(AI)/CLAUDE_md(專案設定檔).md) |

@@ -27,6 +27,7 @@
 - [Bamboo 官方網站](https://www.atlassian.com/software/bamboo)
 - [TeamCity 官方網站](https://www.jetbrains.com/teamcity/)
 - [Travis CI 官方網站](https://www.travis-ci.com/)
+- [拉取式自動部署（systemd timer + Docker Compose）](./拉取式自動部署(systemd_timer_Docker_Compose).md)
 
 ---
 
@@ -87,3 +88,4 @@ JetBrains 開發的 CI 伺服器，支援各種語言與工具，擴充性與整
 | 程式碼放在 GitHub、不想自架 | GitHub Actions、CircleCI | 整合直接、免維護 |
 | 團隊用 Jira / Bitbucket | Bamboo | 同一家產品整合最好 |
 | JetBrains 生態、需要商業支援 | TeamCity | 與 IDE 整合好 |
+| 單台小機器、不想在 GitHub 存 SSH 金鑰、不想開放埠號 | [拉取式自動部署](./拉取式自動部署(systemd_timer_Docker_Compose).md)（systemd timer + Docker Compose） | 伺服器只需能連出去；推送後約 1–3 分鐘更新 |
