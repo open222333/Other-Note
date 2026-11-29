@@ -56,6 +56,8 @@ Laravel 安裝（composer）、docker-compose 部署、.env 與 nginx 設定。
   - [Setting a foreign key bigInteger to bigIncrements](#setting-a-foreign-key-biginteger-to-bigincrements)
   - [命令](#命令)
   - [任務排程](#任務排程)
+- [例外狀況](#例外狀況)
+  - [API 回 403 Forbidden（IP 白名單擋下）](#api-回-403-forbiddenip-白名單擋下)
 
 ## 參考資料
 
@@ -1378,3 +1380,75 @@ crontab -e
 # 起動排程(加入到伺服器的 Cron 項目)
 * * * * * php /path/to/artisan schedule:run >> /dev/null 2>&1
 ```
+
+# 例外狀況
+
+## API 回 403 Forbidden（IP 白名單擋下）
+
+情境：主機換 IP（例如 Linode 交換 IP、重建主機）後，向另一台 Laravel 服務下載檔案的排程開始收到 403。
+
+**1. 先判斷是哪一層擋的**
+
+```bash
+curl -sS -D - -o /dev/null https://monitor.example.com/api/example.com/cert.pem
+```
+
+```
+HTTP/1.1 403 Forbidden
+Server: nginx
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 57
+```
+
+| 回應特徵 | 擋的位置 |
+|---|---|
+| 有 `X-RateLimit-*`、`Cache-Control: no-cache, private`、Laravel 預設 Forbidden 頁 | **Laravel 應用程式**（`throttle` middleware 已執行，請求已進到 Laravel） |
+| 只有 nginx 預設的 403 頁、沒有上述 header | nginx（`deny`、`allow`、`auth_basic` 等） |
+| 連線逾時、connection refused | 防火牆 / Security Group |
+| Cloudflare 錯誤頁、有 `cf-ray` header | Cloudflare WAF / 防火牆規則 |
+
+**2. 整理請求方資訊（交給服務端負責人）**
+
+```bash
+curl -4 -s ifconfig.me        # 實際連出去的 IPv4（服務端只有 IPv4 時一定走 IPv4）
+curl -6 -s ifconfig.me        # 有 IPv6 時也查，服務端有 AAAA 記錄就可能走 IPv6
+```
+
+- 連出 IP、User-Agent、被擋的完整 URL、被擋的時間（UTC，方便對 log）、重現指令。
+- 若有期限（例如憑證到期日、排程下次執行時間）一併寫上。
+
+**3. 服務端依序檢查**
+
+```bash
+# 3-1. nginx 看到的來源 IP 是不是請求方的 IP（有沒有經過 proxy / CDN 變成別的 IP）
+grep -E 'api/.*\.pem' /var/log/nginx/access.log | tail -20
+
+# 3-2. 這幾支 route 套了哪些 middleware
+php artisan route:list --path=api -v | grep -iE 'pem|cert'
+
+# 3-3. 找 IP 白名單設定
+grep -rniE 'whitelist|allow_?ip|allowed_ips|abort\(403' app/Http config routes .env | head -30
+
+# 3-4. Laravel log
+tail -50 storage/logs/laravel.log
+```
+
+- 白名單裡**沒有新 IP** → 加入新 IP（記得移除舊 IP），`php artisan config:clear` 後重測。
+- 白名單裡**有**新 IP 仍被擋 → 檢查 Laravel 拿到的 IP：前面有 nginx 反向代理、負載平衡器或 Cloudflare 時，`$request->ip()` 會拿到 proxy 的 IP，要設定 `TrustProxies`（Laravel 11+ 在 `bootstrap/app.php` 用 `$middleware->trustProxies(at: [...])`），並確認 nginx 有傳 `X-Forwarded-For`。
+
+```php
+// 暫時在 middleware 或 route 印出 Laravel 看到的 IP（排查完移除）
+\Log::info('client ip', ['ip' => $request->ip(), 'xff' => $request->header('X-Forwarded-For')]);
+```
+
+**4. 驗證**
+
+```bash
+# 在擁有該 IP 的主機上（--interface 指定來源 IP，只有本機有這個 IP 才能用）
+curl -s -o /dev/null -w '%{http_code}\n' --interface 203.0.113.20 https://monitor.example.com/api/example.com/cert.pem
+# 200 = 已開放
+```
+
+- 換 IP 前先盤點「哪些服務的白名單有這台的 IP」（API 白名單、資料庫帳號 host、防火牆規則、第三方後台），換完一併更新，避免排程在到期前才發現失敗。

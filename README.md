@@ -214,3 +214,4 @@
 | 資安漏洞追蹤（程式碼與套件 / 工具 / 伺服器與基礎設施） | [資安漏洞追蹤_總覽](00_概念/資安/資安漏洞追蹤(公開揭露)/資安漏洞追蹤_總覽.md) |
 | Cloudflare SSL 模式（Flexible / Full / Full (Strict)）、Origin Certificate、判斷實際生效的 SSL 模式、Configuration Rules 覆寫 | [Cloudflare_SSL(SSL_TLS憑證管理)](00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_SSL(SSL_TLS憑證管理).md) |
 | Cloudflare 唯讀 API 權杖（API Token）建立、權限設定、撤銷 | [Cloudflare_筆記](00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_筆記.md) |
+| Laravel API 403 Forbidden、IP 白名單、TrustProxies、判斷 403 是哪一層擋的、換 IP 後排程失敗 | [PHP_Laravel_筆記](01_程式語言/PHP/Laravel/PHP_Laravel_筆記.md) |
