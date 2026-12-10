@@ -215,3 +215,4 @@
 | Cloudflare SSL 模式（Flexible / Full / Full (Strict)）、Origin Certificate、判斷實際生效的 SSL 模式、Configuration Rules 覆寫 | [Cloudflare_SSL(SSL_TLS憑證管理)](00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_SSL(SSL_TLS憑證管理).md) |
 | Cloudflare 唯讀 API 權杖（API Token）建立、權限設定、撤銷 | [Cloudflare_筆記](00_其他(工具_應用程式_網站)/CDN服務商(內容傳遞網路)/Cloudflare(網頁效能_全球CDN加速)/Cloudflare_筆記.md) |
 | Laravel API 403 Forbidden、IP 白名單、TrustProxies、判斷 403 是哪一層擋的、換 IP 後排程失敗 | [PHP_Laravel_筆記](01_程式語言/PHP/Laravel/PHP_Laravel_筆記.md) |
+| MongoDB 只讀帳號、createUser、read / readAnyDatabase、authSource、自訂角色限定 collection | [MongoDB_筆記](03_伺服器服務/DatabaseServer(資料庫伺服器)/MongoDB/MongoDB_筆記.md) |

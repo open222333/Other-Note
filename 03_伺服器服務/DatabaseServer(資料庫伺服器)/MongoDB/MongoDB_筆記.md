@@ -1200,27 +1200,139 @@ db.system.users.find()    //查詢使用者
 
 ### 建立只讀帳號
 
+前提：`/etc/mongod.conf` 已啟用驗證，帳號才有作用（改完 `sudo systemctl restart mongod`）：
+
+```yaml
+security:
+  authorization: enabled
+```
+
+**1. 用管理員登入**（`-p` 不帶值會提示輸入密碼，不留在 history）
+
+```bash
+mongosh -u admin -p --authenticationDatabase admin "mongodb://localhost:27017"
+```
+
+**2. 建立帳號**（`passwordPrompt()` 互動輸入密碼，避免明碼留在 history）
+
 ```JavaScript
-// 指定資料庫只讀
-use mydb
+use admin
+
+// 只讀單一資料庫
 db.createUser({
   user: "readonly_user",
-  pwd: "你的密碼",
+  pwd: passwordPrompt(),
+  roles: [ { role: "read", db: "mydb" } ]
+})
+
+// 只讀多個資料庫
+db.createUser({
+  user: "readonly_user",
+  pwd: passwordPrompt(),
   roles: [
-    { role: "read", db: "mydb" }
+    { role: "read", db: "mydb1" },
+    { role: "read", db: "mydb2" }
   ]
 })
 
-// 所有資料庫只讀
+// 只讀所有資料庫
+db.createUser({
+  user: "readonly_all",
+  pwd: passwordPrompt(),
+  roles: [ { role: "readAnyDatabase", db: "admin" } ]
+})
+```
+
+舊版 `mongo` shell（MongoDB 6.0 以前，`passwordPrompt()` 需 4.2+）、帳號建在**目標 DB**的寫法：
+
+```bash
+mongo -u admin -p --authenticationDatabase admin
+```
+
+```JavaScript
+// 建在 mydb：authSource = mydb，只讀 mydb
+use mydb
+db.createUser({
+  user: "readonly_user",
+  pwd: passwordPrompt(),
+  roles: [ { role: "read", db: "mydb" } ]
+})
+
+// 建在 admin：authSource = admin，只讀所有資料庫
 use admin
 db.createUser({
   user: "readonly_user",
-  pwd: "你的密碼",
-  roles: [
-    { role: "readAnyDatabase", db: "admin" }
-  ]
+  pwd: passwordPrompt(),
+  roles: [ { role: "readAnyDatabase", db: "admin" } ]
 })
 ```
+
+- 帳號由「名稱 + 建立的 DB」識別：上面兩個 `readonly_user` 是**不同帳號**，密碼與權限各自獨立，登入時用 `--authenticationDatabase` 決定是哪一個。
+- 同名帳號容易混淆，實務上建議改成 `readonly_mydb`、`readonly_all` 這類可辨識的名稱。
+
+**3. 驗證**
+
+```bash
+# 帳號建在 admin
+mongosh -u readonly_user -p --authenticationDatabase admin "mongodb://localhost:27017/mydb"
+
+# 帳號建在 mydb
+mongosh -u readonly_user -p --authenticationDatabase mydb "mongodb://localhost:27017/mydb"
+# 舊版 shell：mongo -u readonly_user -p --authenticationDatabase mydb mydb
+```
+
+```JavaScript
+db.mycollection.find().limit(1)      // 應成功
+db.mycollection.insertOne({ a: 1 })  // 應出現 "not authorized" 錯誤
+```
+
+Replica Set 的 **secondary** 上測試（secondary 預設拒絕讀取，要先允許）：
+
+```bash
+mongo -u readonly_user -p --authenticationDatabase mydb
+```
+
+```JavaScript
+rs.secondaryOk()                                  // 允許在 secondary 讀資料（4.4 以前用 rs.slaveOk()）
+db.getSiblingDB("mydb").getCollectionNames()      // 應列出 mydb 的 collection
+db.getSiblingDB("mydb").mycollection.findOne()    // 應成功
+db.getSiblingDB("otherdb").getCollectionNames()   // 只給 mydb 權限時，應出現 "not authorized"
+```
+
+- `mongosh` 裡 `rs.secondaryOk()` 已不建議使用，改用 `db.getMongo().setReadPref("secondaryPreferred")`，或連線字串加 `?readPreference=secondaryPreferred`。
+- 沒執行就讀取會出現 `not primary and secondaryOk=false`（舊版訊息 `not master and slaveOk=false`），這不是權限問題。
+
+常用管理指令：
+
+```JavaScript
+use admin
+db.getUser("readonly_user")                                                    // 查看帳號
+db.getUsers()                                                                  // 列出此 DB 的所有帳號
+db.grantRolesToUser("readonly_user", [{ role: "read", db: "mydb3" }])          // 追加權限
+db.revokeRolesFromUser("readonly_user", [{ role: "read", db: "mydb1" }])       // 移除權限
+db.changeUserPassword("readonly_user", passwordPrompt())                       // 改密碼
+db.dropUser("readonly_user")                                                   // 刪除帳號
+```
+
+只開放特定 collection：建立自訂角色，只給 `find`：
+
+```JavaScript
+use admin
+db.createRole({
+  role: "read_orders",
+  privileges: [
+    { resource: { db: "mydb", collection: "orders" }, actions: ["find"] }
+  ],
+  roles: []
+})
+db.createUser({ user: "orders_reader", pwd: passwordPrompt(), roles: ["read_orders"] })
+```
+
+注意：
+
+- **帳號建在哪個 DB，那個 DB 就是 `authSource`**：上面建在 `admin`，連線要加 `--authenticationDatabase admin`（或連線字串 `?authSource=admin`）；建在 `mydb` 底下則用 `authSource=mydb`。統一建在 `admin` 比較好管理。
+- 連線字串寫密碼時（`mongodb://user:密碼@host/mydb?authSource=admin`），特殊字元要 URL 編碼，且會留在 history，盡量用 `-p` 互動輸入。
+- MongoDB Atlas：網頁 **Database Access** → Add New Database User，權限選 **Only read any database**，或自訂只對特定 DB 給 `read`。
 
 ### mongodb 使用者許可權角色說明
 
