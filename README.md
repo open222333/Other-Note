@@ -149,7 +149,8 @@
 | Linode 重建、Rebuild、還原初始化、清空主機重裝系統、IP 不變、ssh-keygen -R | [Linode_筆記](04_雲端平台(CloudPlatform)/Linode/Linode_筆記.md)（見「重建 Rebuild（還原初始化）」章節） |
 | 雲端主機比價、Hetzner/Vultr/DigitalOcean/Azure VM | [04_雲端平台(CloudPlatform)_總覽](04_雲端平台(CloudPlatform)/04_雲端平台(CloudPlatform)_總覽.md) |
 | Fail2Ban、封鎖 IP、jail.local、unbanip、ignoreip、永久封鎖、bantime -1、dbpurgeage | [Linux_工具_Fail2Ban(防止暴力破解攻擊)](02_作業系統/Unix/Linux/Linux_工具/Linux_防止暴力破解攻擊/Linux_工具_Fail2Ban(防止暴力破解攻擊).md) |
-| SSH 暴力破解、Failed password、關閉密碼登入、PasswordAuthentication、攻擊 IP 排行 | [Linux_工具_OpenSSL_OpenSSH(連線、密鑰)](02_作業系統/Unix/Linux/Linux_工具/Linux_SSH_工具/Linux_工具_OpenSSL_OpenSSH(連線、密鑰).md)（見「排查 SSH 暴力破解」章節） |
+| SSH 暴力破解、Failed password、攻擊 IP 排行 | [Linux_工具_OpenSSL_OpenSSH(連線、密鑰)](02_作業系統/Unix/Linux/Linux_工具/Linux_SSH_工具/Linux_工具_OpenSSL_OpenSSH(連線、密鑰).md)（見「排查 SSH 暴力破解」章節） |
+| SSH 金鑰登入、關閉密碼登入、sshd_config.d、00- 開頭、PermitRootLogin prohibit-password、sshd -t、systemctl reload ssh、Received SIGHUP | [Linux_工具_OpenSSL_OpenSSH(連線、密鑰)](02_作業系統/Unix/Linux/Linux_工具/Linux_SSH_工具/Linux_工具_OpenSSL_OpenSSH(連線、密鑰).md)（見「改用金鑰登入並關閉密碼登入」章節） |
 | 資安漏洞追蹤、CVE、CISA KEV、供應鏈攻擊、惡意套件、最後搜集日期 | [資安漏洞追蹤_總覽](00_概念/資安/資安漏洞追蹤(公開揭露)/資安漏洞追蹤_總覽.md)（分檔：[程式碼與套件](00_概念/資安/資安漏洞追蹤(公開揭露)/資安漏洞_程式碼與套件(漏洞紀錄).md)、[工具](00_概念/資安/資安漏洞追蹤(公開揭露)/資安漏洞_工具(漏洞紀錄).md)、[伺服器與基礎設施](00_概念/資安/資安漏洞追蹤(公開揭露)/資安漏洞_伺服器與基礎設施(漏洞紀錄).md)） |
 | 敏感檔案加密選擇、GPG、7-Zip、SOPS、git-crypt、LUKS、VeraCrypt、gocryptfs、restic、密碼管理器 | [資安_-_敏感檔案加密(加密工具比較與選擇)](00_概念/資安/資安_-_敏感檔案加密(加密工具比較與選擇).md) |
 | age、檔案加密、公鑰加密、age-keygen、加密備份、SSH 金鑰加密檔案 | [Linux_工具_age(檔案公鑰加密)](02_作業系統/Unix/Linux/Linux_工具/Linux_加密/Linux_工具_age(檔案公鑰加密).md) |

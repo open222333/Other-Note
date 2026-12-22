@@ -33,6 +33,7 @@ OpenSSL / OpenSSH：金鑰與憑證產生、ssh / scp / ssh-copy-id / sshpass �
   - [公鑰(.pub 文件)傳送到另一個電腦使用](#公鑰pub-文件傳送到另一個電腦使用)
   - [連線設定1](#連線設定1)
   - [腳本 自動化生成 SSH 密鑰對並配置 SSH 連接](#腳本-自動化生成-ssh-密鑰對並配置-ssh-連接)
+  - [改用金鑰登入並關閉密碼登入](#改用金鑰登入並關閉密碼登入)
   - [排查 SSH 金鑰認證未生效（某主機仍要求密碼）](#排查-ssh-金鑰認證未生效某主機仍要求密碼)
   - [排查 SSH 暴力破解（大量密碼登入失敗）](#排查-ssh-暴力破解大量密碼登入失敗)
     - [關閉密碼登入](#關閉密碼登入)
@@ -582,6 +583,88 @@ chmod +x setup_ssh.sh
 ./setup_ssh.sh jp-elasticsearch-dev 172.0.0.1
 ```
 
+## 改用金鑰登入並關閉密碼登入
+
+以 Ubuntu / Debian 為例。設定過程中**保持目前的 SSH 連線不要關**，新連線確認能用 key 登入後再離開，以免把自己鎖在外面；也先確認主機商後台有網頁主控台（Console）可救援。
+
+**1. 產生 key（本機，已有可跳過）**
+
+```bash
+# 預設檔名 ~/.ssh/id_ed25519，ssh 會自動使用
+ssh-keygen -t ed25519
+
+# 或指定檔名（一台主機一把 key 時常用），之後要用 -i 或 ~/.ssh/config 指定
+ssh-keygen -t ed25519 -f ~/.ssh/myserver
+```
+
+**2. 公鑰放上伺服器（本機）**
+
+```bash
+ssh-copy-id user@203.0.113.10
+ssh-copy-id -i ~/.ssh/myserver.pub user@203.0.113.10    # 指定檔名的 key
+```
+
+Windows 沒有 `ssh-copy-id`：把 `.pub` 內容貼到伺服器的 `~/.ssh/authorized_keys`（一把 key 一行），再在伺服器上設定權限：
+
+```bash
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+```
+
+**3. 確認 key 可以登入（本機）**
+
+停用密碼、只用 key 測試，成功登入才繼續：
+
+```bash
+ssh -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no user@203.0.113.10
+```
+
+**4. 關閉密碼登入（伺服器）**
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/00-key-only.conf <<'EOF'
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+EOF
+```
+
+- 檔名用 `00-` 開頭：sshd 對同一參數採用**先讀到的值**，雲端主機常有 `50-cloud-init.conf` 設 `PasswordAuthentication yes`，用 `00-` 才能優先於它（Ubuntu 的 `sshd_config` 預設會 `Include /etc/ssh/sshd_config.d/*.conf`）。
+- `prohibit-password` = root 只能用 key 登入；要完全禁止 root 登入改成 `no`，但要先確認有其他能用 key 登入且具 sudo 權限的帳號。
+
+**5. 檢查語法並重新載入（伺服器）**
+
+```bash
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+- `sshd -t` 檢查設定檔語法，有錯就停在這裡，不會繼續載入。
+- `systemctl reload ssh` 讓執行中的 sshd 重新讀設定，**不中斷現有連線**。
+- sshd 只在啟動或重新載入時讀設定檔，之後每次改 `/etc/ssh/sshd_config` 或 `/etc/ssh/sshd_config.d/` 都要再執行一次；重開機會自動讀新設定。
+- RHEL / Rocky / CentOS 的服務名稱是 `sshd`（`systemctl reload sshd`、`journalctl -u sshd`）。
+
+**6. 驗證**
+
+```bash
+# 伺服器：實際生效的設定
+sudo sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|permitrootlogin)'
+
+# 伺服器：確認有重新載入
+sudo journalctl -u ssh -n 20 --no-pager
+```
+
+- `sshd -T` 應看到 `passwordauthentication no`、`kbdinteractiveauthentication no`；`permitrootlogin` 可能顯示 `without-password`，意思與 `prohibit-password` 相同。
+- journalctl 看到 `Received SIGHUP; restarting.` 與 `Reloaded ssh.service`，且時間晚於修改設定檔的時間，就代表已套用。
+
+本機開新視窗強制用密碼登入，出現 `Permission denied (publickey)` 代表密碼登入已關閉；最後再用 key 正常登入一次，成功後才關掉原本的連線：
+
+```bash
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive user@203.0.113.10
+ssh user@203.0.113.10
+```
+
+> 私鑰務必備份。萬一遺失，只能透過主機商的 Console 救援。
+
 ## 排查 SSH 金鑰認證未生效（某主機仍要求密碼）
 
 情境：多台主機中只有某一台 ssh 時仍要輸入密碼，其他主機不需要。
@@ -673,25 +756,6 @@ sshd -T | grep -E "permitrootlogin|passwordauthentication|pubkeyauthentication"
 
 ### 關閉密碼登入
 
-已改用金鑰登入時，關閉密碼登入對自己無影響，可完全擋掉猜密碼攻擊。
-
-- 改之前先確認主機商後台有網頁主控台（Console），金鑰出問題時可從主控台救回
-- 修改期間**保留目前的 SSH 連線不要關**，另開一個新連線測試成功後再離開
-
-```bash
-# 寫入獨立設定檔（Ubuntu 的 sshd_config 預設會 Include sshd_config.d/*.conf）
-echo "PasswordAuthentication no" > /etc/ssh/sshd_config.d/00-disable-password.conf
-
-# 檢查語法並確認生效值
-sshd -t && sshd -T | grep passwordauthentication
-
-# 重新載入（不中斷現有連線）
-systemctl reload ssh
-
-# 另開終端機測試金鑰登入
-ssh root@<host_ip>
-```
-
-> Ubuntu 的雲端映像檔可能帶有 `50-cloud-init.conf` 設 `PasswordAuthentication yes`；sshd 對同一參數採用**第一個**讀到的值，所以檔名用 `00-` 開頭確保優先。
+已改用金鑰登入時，關閉密碼登入對自己無影響，可完全擋掉猜密碼攻擊。步驟見 [改用金鑰登入並關閉密碼登入](#改用金鑰登入並關閉密碼登入)。
 
 進一步可加裝 Fail2Ban，自動封鎖反覆登入失敗的 IP，見 [Linux 工具 Fail2Ban(防止暴力破解攻擊)](<../Linux_防止暴力破解攻擊/Linux_工具_Fail2Ban(防止暴力破解攻擊).md>)。
