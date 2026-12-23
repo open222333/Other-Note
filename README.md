@@ -140,6 +140,7 @@
 | Claude Code subagent、主機巡檢、多主機異常檢查、claude -p 排程、.claude/agents | [Claude_Code_主機巡檢(多主機異常檢查)](00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Claude(AI)/Claude_Code_主機巡檢(多主機異常檢查).md) |
 | 主機巡檢系統設計文件、告警狀態機、alert_key 去重、資料模型（PostgreSQL / MySQL / SQLite / MongoDB）、介面契約、驗收測試 | [AI_主機巡檢系統設計(系統設計文件)](01_程式語言/AI/AI_主機巡檢系統設計(系統設計文件).md) |
 | AI 免費額度輪換、多家 LLM 輪流、Gemini / Groq / Cerebras / OpenRouter、429 冷卻、Redis、工具呼叫、Discord /ask、每人限流 | [AI_免費額度輪換問答設計(系統設計文件)](01_程式語言/AI/AI_免費額度輪換問答設計(系統設計文件).md) |
+| Tavily、AI 網路搜尋 API、限定網站搜尋 include_domains、Brave Search API、AI 問答網路備援 | [Tavily(AI網路搜尋API)](00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Tavily(AI網路搜尋API).md) |
 | Claude API tool use、主機巡檢系統 Python 參考實作、外掛式檢查項目 / 回報方式、Telegram / webhook 告警 | [Claude_API_主機巡檢系統(可擴充架構)](00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Claude(AI)/Claude_API_主機巡檢系統(可擴充架構).md) |
 | 多人 AI 協作開發、Multi-Agent、AI IDE 共用 | [AI_多人協作開發架構(團隊AI整合)](01_程式語言/AI/AI_多人協作開發架構(團隊AI整合).md) |
 | 金流串接、綠界 ECPay、藍新 NewebPay、歐付寶、電子發票 | [API_金流串接總覽](00_其他(工具_應用程式_網站)/串接API(第三方API串接)/金流(金流API)/API_金流串接總覽.md) |

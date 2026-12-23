@@ -34,6 +34,8 @@ Discord 機器人 /ask 指令用 AI 回答問題，答案根據網站自己的�
 
 [Retrieval-Augmented Generation (RAG)(檢索增強)](../../00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Retrieval-Augmented_Generation_(RAG)(檢索增強).md)
 
+[Tavily(AI網路搜尋API)（資料庫查不到時的網路搜尋備援）](../../00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Tavily(AI網路搜尋API).md)
+
 [AI 主機巡檢系統設計(系統設計文件)](AI_主機巡檢系統設計(系統設計文件).md)
 
 [Google AI Studio 速率限制](https://ai.google.dev/gemini-api/docs/rate-limits)
@@ -74,7 +76,7 @@ bot/ ──► 後端 POST /ai/ask（帶玩家身分）
       AI 回傳「要呼叫的工具＋參數」
            │
            ▼
-      後端執行工具（查自己的資料庫）→ 結果交回 AI
+      後端執行工具（查自己的資料庫；查不到才用 web_search 搜指定網站）→ 結果交回 AI
            │（可以來回幾輪，設上限，例如 4 輪）
            ▼
       AI 用中文整理答案 ──► Discord 回覆
@@ -136,9 +138,11 @@ def chat(messages, tools):
 | `item_info(name)` | 物品資料、哪裡買得到 | `/item/`、UEX 價格 |
 | `commodity_where_to_buy(names[])` | 商品哪裡買得到 | 商品購買地點 |
 | `mission_search(keyword)` | 任務、獎勵藍圖 | `/mission/` |
+| `web_search(query)`（選用） | 資料庫查不到時，只在指定網站搜尋（官網／Spectrum、Reddit、Wiki、YouTube、bilibili） | [Tavily](../../00_其他(工具_應用程式_網站)/LLM(大型語言模型)/Tavily(AI網路搜尋API).md)；未設定 API key 就不提供此工具 |
 
 - 只開放玩家頁本來就看得到的資料（不公開的配件網址、密碼、token 一律不給）。
 - 每個工具結果截短（例如最多 30 筆），避免吃光 token。
+- `web_search` 只在資料庫工具都查不到時使用，回答要附來源網址。
 
 # 6. 系統提示（範例）
 
@@ -147,6 +151,7 @@ def chat(messages, tools):
 只根據工具查到的資料回答；查不到就說查不到，不要猜。
 數量、地點、玩家名稱照工具結果原樣寫。
 回答簡短，必要時用條列。
+先用資料庫工具；都查不到才用 web_search，並在回答附上來源網址。
 ```
 
 # 7. 後台設定（系統設定頁）
@@ -154,6 +159,7 @@ def chat(messages, tools):
 - 每家：啟用開關、API key、模型名稱、順位（拖拉排序）。
 - 狀態：目前是否冷卻中、今日呼叫次數、失敗次數、最後錯誤訊息。
 - API key 存 `app_settings`（同 UEX token），**資料備份會一起匯出，要保管好**。
+- 網路搜尋（選用）：Tavily API key、允許搜尋的網域清單、本月已用次數。
 
 # 8. Discord 端
 
@@ -172,6 +178,7 @@ def chat(messages, tools):
 
 - 問題和查詢結果會送到 AI 供應商；免費方案多半會拿去改進產品（例如 Gemini 免費版）。
 - 輪換＝多家供應商都看得到公會資料，要讓成員知道。
+- 啟用網路搜尋時，使用者的問題也會送到 Tavily。
 - 在意的話：改用付費方案（通常不拿去訓練），或自架 Ollama（不外流，但要主機夠力、品質較差）。
 
 # 11. 建議實作順序
