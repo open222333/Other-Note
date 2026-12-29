@@ -34,6 +34,7 @@
 | `03_伺服器服務/` | 資料庫、Web Server、郵件、VPN、監控… |
 | `04_雲端平台(CloudPlatform)/` | AWS / GCP / Linode 等 |
 | `05_樹莓派/` | Raspberry Pi |
+| `06_每日股票情報搜集(台股)/` | 台股追蹤清單每日公開情報、風險分析與參考觀點（自動彙整） |
 
 ## 參考資料
 
@@ -60,6 +61,7 @@
 | [03_伺服器服務/](03_伺服器服務/) | DatabaseServer、Vector_Database、WebServer、PerformanceMonitor、MailServer、FileServer、Proxy / VPN、Firebase、LDAP、根層 |
 | [04_雲端平台(CloudPlatform)/](04_雲端平台(CloudPlatform)/) | AWS、Linode、Oracle Cloud、GCP / Baidu / Tencent、根層：總覽 |
 | [05_樹莓派/](05_樹莓派/) | 根層 |
+| [06_每日股票情報搜集(台股)/](<06_每日股票情報搜集(台股)/>) | 根層：總覽、每日彙整(每日總覽)、個股紀錄(各股票) |
 
 ## 常用筆記索引
 
@@ -200,6 +202,7 @@
 
 | 總覽 | 筆記 |
 |---|---|
+| 每日股票情報搜集（台股追蹤清單：行情、法人、營收、風險與參考觀點） | [每日股票情報搜集_總覽](<06_每日股票情報搜集(台股)/每日股票情報搜集_總覽.md>) |
 | WebServer（Nginx / Apache / Gunicorn） | [WebServer_總覽](03_伺服器服務/WebServer(網站伺服器)/WebServer_總覽.md) |
 | DatabaseServer（MySQL / MongoDB / Redis / SQLite / Memcached） | [DatabaseServer_總覽](03_伺服器服務/DatabaseServer(資料庫伺服器)/DatabaseServer_總覽.md) |
 | 資料表設計工具（Workbench / dbdiagram / Hackolade） | [資料表設計工具_總覽](03_伺服器服務/DatabaseServer(資料庫伺服器)/資料表設計工具/資料表設計工具_總覽.md) |
